@@ -1,0 +1,1797 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barbería · Vista previa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+:root {
+  --carbon: #1f1d1b;
+  --carbon-2: #2c2926;
+  --oro: #b8862b;
+  --oro-osc: #9a6f20;
+  --crema: #f6f1e9;
+  --borde: #e4dccf;
+  --texto: #2b2724;
+  --suave: #6f675e;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--crema); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, h4, h5 { margin: 0; }
+
+/* Botón principal dorado (se apoya en las variables de Bootstrap 5.3) */
+.btn-oro {
+  --bs-btn-color: #fff; --bs-btn-bg: var(--oro); --bs-btn-border-color: var(--oro);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--oro-osc); --bs-btn-hover-border-color: var(--oro-osc);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: #8a6119; --bs-btn-active-border-color: #8a6119;
+  --bs-btn-disabled-bg: var(--oro); --bs-btn-disabled-border-color: var(--oro);
+  background: var(--oro); border-color: var(--oro); color: #fff;
+}
+.btn-oro:hover { background: var(--oro-osc); border-color: var(--oro-osc); color: #fff; }
+
+/* ---------- pantalla de acceso ---------- */
+.acceso { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+  background: radial-gradient(circle at 20% 10%, #3a342d 0, var(--carbon) 60%); }
+.acceso-caja { width: min(440px, 100%); }
+.marca { text-align: center; color: #fff; margin-bottom: 20px; }
+.marca .logo { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--oro); font-size: 28px; margin-bottom: 10px; }
+.marca h1 { font-size: 1.6rem; letter-spacing: .5px; }
+.marca p { margin: 4px 0 0; color: #cfc6b8; font-size: .95rem; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 22px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .06); }
+.acceso .tarjeta { box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.pestanas { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--borde); }
+.pestanas button { flex: 1; background: none; border: 0; padding: 10px; font-weight: 600; color: var(--suave);
+  border-bottom: 3px solid transparent; cursor: pointer; }
+.pestanas button.activa { color: var(--carbon); border-bottom-color: var(--oro); }
+
+/* ---------- formularios ---------- */
+.formulario { display: grid; gap: 14px; }
+.formulario label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: var(--suave); }
+.fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ayuda { font-size: .8rem; color: var(--suave); }
+.error-form { color: #b3261e; font-size: .9rem; min-height: 1.2em; }
+
+/* ---------- estructura principal ---------- */
+.barra { background: var(--carbon); color: #fff; position: sticky; top: 0; z-index: 20; }
+.barra-in { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.barra .logo-mini { width: 34px; height: 34px; border-radius: 50%; background: var(--oro); display: grid; place-items: center; font-size: 18px; }
+.barra .titulo { font-weight: 700; letter-spacing: .3px; }
+.barra .usuario { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.rol { background: var(--oro); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; }
+.menu { background: var(--carbon-2); }
+.menu-in { max-width: 1180px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
+.menu a { color: #d9d1c4; text-decoration: none; padding: 11px 14px; font-size: .92rem; white-space: nowrap; border-bottom: 3px solid transparent; cursor: pointer; }
+.menu a:hover { color: #fff; }
+.menu a.active { color: #fff; border-bottom-color: var(--oro); }
+.insignia { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: #d64545; color: #fff; font-size: .72rem; text-align: center; }
+main { max-width: 1180px; margin: 0 auto; padding: 22px 16px 60px; }
+.encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.encabezado h2 { font-size: 1.35rem; }
+.vacio { text-align: center; color: var(--suave); padding: 36px 12px; }
+
+/* ---------- tablas y etiquetas ---------- */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { margin: 0; min-width: 720px; }
+.tabla-scroll th { font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; color: var(--suave); white-space: nowrap; }
+.tabla-scroll td { vertical-align: middle; }
+.acciones { display: flex; flex-wrap: wrap; gap: 4px; }
+.etiqueta { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.e-pendiente { background: #fdf0cf; color: #7a5b00; }
+.e-confirmada { background: #d9ebfb; color: #0f4c81; }
+.e-completada { background: #d9f2df; color: #1d6b34; }
+.e-cancelada { background: #e8e5e1; color: #5d564e; }
+.e-pagado { background: #d9f2df; color: #1d6b34; }
+.origen { font-size: .68rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; vertical-align: middle; }
+.origen.sql { background: #dbe8ff; color: #1d4ed8; }
+.origen.nosql { background: #ffe6d1; color: #c2410c; }
+
+/* ---------- selector de horarios ---------- */
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.slot { padding: 7px 0; border: 1px solid var(--borde); background: #fff; border-radius: 8px; font-size: .88rem; cursor: pointer; }
+.slot:hover:not(:disabled) { border-color: var(--oro); }
+.slot:disabled { background: #efebe4; color: #aaa196; text-decoration: line-through; cursor: not-allowed; }
+.slot.sel { background: var(--oro); border-color: var(--oro); color: #fff; font-weight: 700; }
+
+/* ---------- reseñas, notificaciones y detalle ---------- */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.estrellas { color: var(--oro); letter-spacing: 2px; font-size: 1.05rem; }
+.mini { font-size: .85rem; color: var(--suave); }
+.notif { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--borde); }
+.notif:last-child { border-bottom: 0; }
+.notif.nueva { background: #fff8e8; border-left: 4px solid var(--oro); }
+.notif p { margin: 2px 0; }
+.datos { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0; }
+.datos dt { color: var(--suave); font-weight: 500; font-size: .88rem; }
+.datos dd { margin: 0; }
+.bloque { border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.bloque h3 { font-size: .95rem; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+code.json { font-size: .78rem; background: #f3eee5; padding: 2px 6px; border-radius: 4px; word-break: break-word; }
+
+/* ---------- estado de la nube ---------- */
+.nube { display: flex; gap: 14px; justify-content: center; font-size: .8rem; color: #cfc6b8; margin-top: 16px; }
+.nube.claro { color: var(--suave); }
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: #999; }
+.punto.ok { background: #3bb273; }
+.punto.mal { background: #d64545; }
+
+/* ---------- ventana modal (<dialog>) ---------- */
+dialog { border: 0; padding: 0; border-radius: 14px; width: min(580px, 94vw); max-height: 92vh; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+dialog::backdrop { background: rgba(20, 17, 14, .55); }
+.modal-caja { display: flex; flex-direction: column; max-height: 92vh; }
+.modal-cab { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--borde); }
+.modal-cab h2 { font-size: 1.1rem; }
+.cerrar { background: none; border: 0; font-size: 1.6rem; line-height: 1; color: var(--suave); cursor: pointer; }
+.modal-cuerpo { padding: 18px 20px; overflow-y: auto; }
+.modal-pie { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--borde); background: #faf7f1; }
+.modal-pie:empty { display: none; }
+
+/* ---------- avisos emergentes ---------- */
+#avisos { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; width: min(360px, calc(100vw - 32px)); }
+.aviso { padding: 12px 16px; border-radius: 10px; color: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); font-size: .92rem; animation: entra .2s ease-out; }
+.aviso.ok { background: #1d6b34; }
+.aviso.error { background: #b3261e; }
+.aviso.info { background: #8a6119; }
+@keyframes entra { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 560px) {
+  .fila2 { grid-template-columns: 1fr; }
+  .datos { grid-template-columns: 1fr; }
+  .barra .usuario { margin-left: 0; width: 100%; justify-content: space-between; }
+}
+
+
+.vista-previa { position: fixed; left: 12px; bottom: 12px; z-index: 60; max-width: min(380px, calc(100vw - 24px));
+  background: #fff8e8; border: 1px solid var(--oro); border-radius: 10px; font-size: .82rem; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.vista-previa summary { cursor: pointer; padding: 8px 12px; font-weight: 700; color: #7a5b00; }
+.vista-previa div { padding: 0 12px 10px; color: var(--texto); line-height: 1.45; }
+.vista-previa code { background: #f3eee5; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <dialog id="modal">
+    <div class="modal-caja">
+      <div class="modal-cab">
+        <h2 id="modal-titulo"></h2>
+        <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="modal-cuerpo" class="modal-cuerpo"></div>
+      <div id="modal-pie" class="modal-pie"></div>
+    </div>
+  </dialog>
+
+  <div id="avisos" aria-live="polite"></div>
+  <details class="vista-previa"><summary>Modo demostración (sin nube)</summary><div>
+  Los datos viven solo en esta página y se reinician al recargar. No usa Supabase ni Firestore.<br>
+  Contraseña de todas las cuentas: <code>Barberia#2026</code><br>
+  <strong>admin</strong> <code>admin@barberia.test</code><br>
+  <strong>barbero</strong> <code>luis@barberia.test</code><br>
+  <strong>cliente</strong> <code>carlos@correo.test</code></div></details>
+<script>
+(function () {
+  const M = {};
+M["errores"] = function (module, exports, require, process) {
+'use strict';
+
+// Error con código HTTP explícito (validaciones, permisos, rutas)
+class ErrorApi extends Error {
+  constructor(status, mensaje) {
+    super(mensaje);
+    this.status = status;
+  }
+}
+
+// Error de regla de negocio que lanzan las capas de datos (SQL y NoSQL).
+// Las capas de datos no saben nada de HTTP: solo dicen qué pasó.
+class ErrorNegocio extends Error {
+  constructor(codigo, mensaje) {
+    super(mensaje);
+    this.codigo = codigo;
+  }
+}
+
+const STATUS = {
+  DUPLICADO: 409,
+  REFERENCIADO: 409,
+  NO_ENCONTRADO: 404,
+  REGLA: 400,
+  CREDENCIALES: 401,
+};
+
+module.exports = { ErrorApi, ErrorNegocio, STATUS };
+
+};
+M["util"] = function (module, exports, require, process) {
+'use strict';
+
+const ZONA = process.env.APP_TZ || 'America/Mexico_City';
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+  'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Fecha de hoy (AAAA-MM-DD) y hora actual (HH:MM) en la zona horaria de la barbería,
+// sin depender de la zona del servidor (Render usa UTC).
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: ZONA });
+const ahoraHHMM = () => new Date().toLocaleTimeString('en-GB',
+  { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+function esFecha(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const f = new Date(Date.UTC(y, m - 1, d));
+  return f.getUTCFullYear() === y && f.getUTCMonth() === m - 1 && f.getUTCDate() === d;
+}
+
+const esHora = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(s);
+const hhmm = (h) => String(h).slice(0, 5);
+
+function fechaLarga(fecha, hora) {
+  const [, m, d] = fecha.split('-').map(Number);
+  const [hh, mm] = hhmm(hora).split(':').map(Number);
+  const h12 = hh % 12 || 12;
+  return `${d} de ${MESES[m - 1]} a las ${h12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}`;
+}
+
+function entero(v) {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+  const n = Number(v);
+  return Number.isInteger(n) ? n : null;
+}
+
+function numero(v) {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Texto recortado; devuelve null si no es texto o queda vacío
+function texto(v, max) {
+  if (typeof v !== 'string') return null;
+  const t = v.trim().slice(0, max);
+  return t || null;
+}
+
+function correo(v) {
+  if (typeof v !== 'string') return null;
+  const t = v.trim().toLowerCase();
+  return t.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? t : null;
+}
+
+module.exports = {
+  UUID, hoy, ahoraHHMM, esFecha, esHora, hhmm, fechaLarga, entero, numero, texto, correo,
+};
+
+};
+M["handlers"] = function (module, exports, require, process) {
+'use strict';
+
+// Lógica de la API. Cada handler recibe { user, params, query, body, repos }
+// y devuelve { status, body }. Los datos críticos van a Supabase (repos.sql) y
+// los datos flexibles o de alto volumen a Firestore (repos.nosql). La llave de
+// correlación entre ambos motores es usuario_id / cita_id / barbero_id.
+
+const { ErrorApi } = require('./errores');
+const U = require('./util');
+
+const ok = (body, status = 200) => ({ status, body });
+const conAviso = (body, aviso) => (aviso ? { ...body, aviso } : body);
+
+const ESTADOS = ['pendiente', 'confirmada', 'cancelada', 'completada'];
+const EDITABLES = ['pendiente', 'confirmada'];
+const METODOS_PAGO = ['efectivo', 'tarjeta', 'transferencia'];
+const AVISO_FIRESTORE = 'La operación se guardó en Supabase, pero no se pudo registrar la notificación o la bitácora en Firestore.';
+
+// Los efectos en Firestore (notificaciones y bitácora) ocurren DESPUÉS de guardar en SQL.
+// Si Firestore falla, el dato crítico ya está a salvo y solo se devuelve un aviso.
+async function efectos(fn) {
+  try { await fn(); return null; } catch (e) {
+    console.error('[Firestore]', e.message);
+    return AVISO_FIRESTORE;
+  }
+}
+
+const bitacora = (ctx, accion, detalle) =>
+  ctx.repos.nosql.registrarActividad({ usuario_id: ctx.user.id_usuario, accion, detalle });
+
+function idParam(ctx, nombre = 'id') {
+  const n = U.entero(ctx.params[nombre]);
+  if (n === null || n <= 0) throw new ErrorApi(400, 'Identificador inválido');
+  return n;
+}
+
+// ---------------------------------------------------------------- sistema y sesión
+
+async function salud(ctx) {
+  const prueba = (p) => p.then(() => true, () => false);
+  const [supabase, firestore] = await Promise.all([
+    prueba(ctx.repos.sql.ping()), prueba(ctx.repos.nosql.ping()),
+  ]);
+  return ok({ api: true, supabase, firestore }, supabase && firestore ? 200 : 503);
+}
+
+async function login(ctx) {
+  const correo = U.correo(ctx.body.correo);
+  const { password } = ctx.body;
+  if (!correo || typeof password !== 'string' || !password) {
+    throw new ErrorApi(400, 'Escribe tu correo y tu contraseña');
+  }
+  const token = await ctx.repos.sql.iniciarSesion(correo, password);
+  const user = await ctx.repos.sql.usuarioPorToken(token);
+  if (!user) throw new ErrorApi(403, 'Tu cuenta de acceso no está ligada a un usuario del sistema');
+  await efectos(() => bitacora({ ...ctx, user }, 'inicio_sesion', { rol: user.rol }));
+  return ok({ token, usuario: user });
+}
+
+async function registro(ctx) {
+  const b = ctx.body;
+  const nombre = U.texto(b.nombre, 80);
+  const apellidos = U.texto(b.apellidos, 80);
+  const correo = U.correo(b.correo);
+  const telefono = b.telefono ? String(b.telefono).replace(/\D/g, '') : null;
+  if (!nombre || !apellidos) throw new ErrorApi(400, 'Nombre y apellidos son obligatorios');
+  if (!correo) throw new ErrorApi(400, 'Escribe un correo válido');
+  if (telefono && !/^\d{10}$/.test(telefono)) throw new ErrorApi(400, 'El teléfono debe tener 10 dígitos');
+  if (typeof b.password !== 'string' || b.password.length < 8) {
+    throw new ErrorApi(400, 'La contraseña debe tener al menos 8 caracteres');
+  }
+  const usuario = await ctx.repos.sql.registrarCliente({
+    nombre, apellidos, correo, telefono, password: b.password,
+  });
+  await efectos(() => ctx.repos.nosql.registrarActividad({
+    usuario_id: usuario.id_usuario, accion: 'registro', detalle: { rol: 'cliente' },
+  }));
+  return ok({ usuario }, 201);
+}
+
+const me = async (ctx) => ok(ctx.user);
+
+// ---------------------------------------------------------------- catálogos (SQL)
+
+const listarServicios = async (ctx) =>
+  ok(await ctx.repos.sql.listarServicios({ soloActivos: ctx.user.rol !== 'admin' }));
+
+function validarServicio(b, parcial) {
+  const c = {};
+  if (!parcial || b.nombre_servicio !== undefined) {
+    const n = U.texto(b.nombre_servicio, 60);
+    if (!n) throw new ErrorApi(400, 'El nombre del servicio es obligatorio');
+    c.nombre_servicio = n;
+  }
+  if (b.descripcion !== undefined) c.descripcion = U.texto(b.descripcion, 300);
+  if (!parcial || b.duracion_min !== undefined) {
+    const d = U.entero(b.duracion_min);
+    if (d === null || d <= 0 || d > 480) throw new ErrorApi(400, 'La duración debe ser un entero entre 1 y 480 minutos');
+    c.duracion_min = d;
+  }
+  if (!parcial || b.precio !== undefined) {
+    const p = U.numero(b.precio);
+    if (p === null || p < 0 || p > 99999) throw new ErrorApi(400, 'El precio debe ser un número entre 0 y 99,999');
+    c.precio = Math.round(p * 100) / 100;
+  }
+  if (b.activo !== undefined) {
+    if (typeof b.activo !== 'boolean') throw new ErrorApi(400, 'El campo activo debe ser verdadero o falso');
+    c.activo = b.activo;
+  }
+  return c;
+}
+
+async function crearServicio(ctx) {
+  return ok(await ctx.repos.sql.crearServicio(validarServicio(ctx.body, false)), 201);
+}
+
+async function actualizarServicio(ctx) {
+  const id = idParam(ctx);
+  const cambios = validarServicio(ctx.body, true);
+  if (!Object.keys(cambios).length) throw new ErrorApi(400, 'No hay cambios que guardar');
+  return ok(await ctx.repos.sql.actualizarServicio(id, cambios));
+}
+
+async function eliminarServicio(ctx) {
+  await ctx.repos.sql.eliminarServicio(idParam(ctx));
+  return ok({ ok: true });
+}
+
+const listarBarberos = async (ctx) =>
+  ok(await ctx.repos.sql.listarBarberos({ soloActivos: ctx.user.rol !== 'admin' }));
+
+const listarUsuarios = async (ctx) => ok(await ctx.repos.sql.listarUsuarios());
+
+async function disponibilidad(ctx) {
+  const id_barbero = U.entero(ctx.query.id_barbero);
+  const { fecha } = ctx.query;
+  if (!id_barbero || !U.esFecha(fecha)) throw new ErrorApi(400, 'Indica id_barbero y fecha (AAAA-MM-DD)');
+  const horas = await ctx.repos.sql.horasOcupadas(id_barbero, fecha);
+  return ok({ id_barbero, fecha, ocupadas: horas.map(U.hhmm) });
+}
+
+// ---------------------------------------------------------------- citas (SQL + NoSQL)
+
+async function cargarCita(ctx, id) {
+  const cita = await ctx.repos.sql.obtenerCita(id);
+  if (!cita) throw new ErrorApi(404, 'La cita no existe');
+  const { user } = ctx;
+  const permitido = user.rol === 'admin'
+    || (user.rol === 'cliente' && cita.id_cliente === user.id_usuario)
+    || (user.rol === 'barbero' && user.id_barbero != null && cita.id_barbero === user.id_barbero);
+  if (!permitido) throw new ErrorApi(403, 'No tienes acceso a esta cita');
+  return cita;
+}
+
+function validarFechaHora(fecha, hora) {
+  if (!U.esFecha(fecha)) throw new ErrorApi(400, 'La fecha debe tener el formato AAAA-MM-DD');
+  if (!U.esHora(hora)) throw new ErrorApi(400, 'La hora debe tener el formato HH:MM');
+  const hoy = U.hoy();
+  if (fecha < hoy) throw new ErrorApi(400, 'No se pueden reservar citas en fechas pasadas');
+  if (fecha === hoy && U.hhmm(hora) <= U.ahoraHHMM()) throw new ErrorApi(400, 'Ese horario de hoy ya pasó');
+}
+
+async function validarHorarioBarbero(ctx, id_barbero, hora) {
+  const b = await ctx.repos.sql.obtenerBarbero(id_barbero);
+  if (!b || !b.activo) throw new ErrorApi(400, 'El barbero no existe o no está activo');
+  if (U.hhmm(hora) < U.hhmm(b.hora_inicio) || U.hhmm(hora) >= U.hhmm(b.hora_fin)) {
+    throw new ErrorApi(400, `El barbero atiende de ${U.hhmm(b.hora_inicio)} a ${U.hhmm(b.hora_fin)}`);
+  }
+}
+
+// Guarda una notificación para el cliente y, si quien actúa no es el barbero, también para él
+async function avisar(ctx, cita, tipo, paraCliente, paraBarbero) {
+  const datos = {
+    cita_id: cita.id_cita, fecha: cita.fecha, hora: U.hhmm(cita.hora),
+    servicio: cita.servicio, barbero: cita.barbero,
+  };
+  const nueva = (usuario_id, mensaje) => ctx.repos.nosql.crearNotificacion({
+    usuario_id, tipo, mensaje, leida: false, datos_cita: datos,
+  });
+  await nueva(cita.id_cliente, paraCliente);
+  const actuaElBarbero = ctx.user.rol === 'barbero' && ctx.user.id_barbero === cita.id_barbero;
+  if (!actuaElBarbero) {
+    const b = await ctx.repos.sql.obtenerBarbero(cita.id_barbero);
+    if (b) await nueva(b.id_usuario, paraBarbero);
+  }
+}
+
+async function listarCitas(ctx) {
+  const { user, query } = ctx;
+  const f = {};
+  if (user.rol === 'cliente') f.id_cliente = user.id_usuario;
+  else if (user.rol === 'barbero') {
+    if (user.id_barbero == null) return ok([]);
+    f.id_barbero = user.id_barbero;
+  } else if (query.id_cliente) {
+    if (!U.UUID.test(String(query.id_cliente))) throw new ErrorApi(400, 'id_cliente inválido');
+    f.id_cliente = String(query.id_cliente);
+  }
+  if (query.estado) {
+    if (!ESTADOS.includes(query.estado)) throw new ErrorApi(400, 'Estado inválido');
+    f.estado = query.estado;
+  }
+  if (query.fecha) {
+    if (!U.esFecha(query.fecha)) throw new ErrorApi(400, 'La fecha debe tener el formato AAAA-MM-DD');
+    f.fecha = query.fecha;
+  }
+  return ok(await ctx.repos.sql.listarCitas(f));
+}
+
+// LEER: la cita sale de Supabase y su reseña de Firestore, cruzadas por cita_id
+async function obtenerCita(ctx) {
+  const id = idParam(ctx);
+  const cita = await cargarCita(ctx, id);
+  let resena = null;
+  let aviso = null;
+  try { resena = await ctx.repos.nosql.obtenerResena(id); } catch (e) {
+    console.error('[Firestore]', e.message);
+    aviso = 'No se pudo leer la reseña desde Firestore.';
+  }
+  return ok(conAviso({ ...cita, resena }, aviso));
+}
+
+// CREAR: cita + pago en una transacción SQL; luego notificaciones y bitácora en Firestore
+async function crearCita(ctx) {
+  const { user, body } = ctx;
+  const id_barbero = U.entero(body.id_barbero);
+  const id_servicio = U.entero(body.id_servicio);
+  if (!id_barbero || !id_servicio) throw new ErrorApi(400, 'Elige un barbero y un servicio');
+  validarFechaHora(body.fecha, body.hora);
+  const metodo = body.metodo || 'efectivo';
+  if (!METODOS_PAGO.includes(metodo)) throw new ErrorApi(400, 'Método de pago inválido');
+
+  let id_cliente = user.id_usuario;
+  if (user.rol === 'admin') {
+    id_cliente = String(body.id_cliente || '');
+    if (!U.UUID.test(id_cliente)) throw new ErrorApi(400, 'Elige el cliente de la cita');
+  }
+
+  const id = await ctx.repos.sql.crearCita({
+    id_cliente, id_barbero, id_servicio, fecha: body.fecha, hora: U.hhmm(body.hora), metodo,
+  });
+  const cita = await ctx.repos.sql.obtenerCita(id);
+  const cuando = U.fechaLarga(cita.fecha, cita.hora);
+  const aviso = await efectos(async () => {
+    await avisar(ctx, cita, 'cita_creada',
+      `Recibimos tu solicitud de cita para el ${cuando}. Está pendiente de confirmación.`,
+      `Nueva cita de ${cita.cliente} para el ${cuando} (${cita.servicio}).`);
+    await bitacora(ctx, 'cita_creada', { cita_id: id, servicio: cita.servicio, barbero: cita.barbero });
+  });
+  return ok(conAviso({ cita }, aviso), 201);
+}
+
+async function cancelar(ctx, cita, motivoCrudo) {
+  if (!EDITABLES.includes(cita.estado)) throw new ErrorApi(400, `No se puede cancelar una cita ${cita.estado}`);
+  const motivo = U.texto(motivoCrudo, 200) || 'Sin motivo';
+  await ctx.repos.sql.actualizarCita(cita.id_cita, { estado: 'cancelada' });
+  const nueva = await ctx.repos.sql.obtenerCita(cita.id_cita);
+  const cuando = U.fechaLarga(cita.fecha, cita.hora);
+  const aviso = await efectos(async () => {
+    await avisar(ctx, cita, 'cita_cancelada',
+      `Tu cita del ${cuando} fue cancelada.`,
+      `La cita de ${cita.cliente} del ${cuando} fue cancelada.`);
+    await bitacora(ctx, 'cita_cancelada', { cita_id: cita.id_cita, motivo, cancelada_por: ctx.user.rol });
+  });
+  return ok(conAviso({ cita: nueva }, aviso));
+}
+
+// ACTUALIZAR: reprogramar (fecha/hora) y/o cambiar estado (confirmar, completar, cancelar)
+async function actualizarCita(ctx) {
+  const id = idParam(ctx);
+  const cita = await cargarCita(ctx, id);
+  const { user, body } = ctx;
+  if (!EDITABLES.includes(cita.estado)) {
+    throw new ErrorApi(400, `No se puede modificar una cita ${cita.estado}`);
+  }
+  if (body.estado === 'cancelada') return cancelar(ctx, cita, body.motivo);
+
+  const cambios = {};
+  let estadoNuevo = null;
+  if (body.estado !== undefined) {
+    if (user.rol === 'cliente') throw new ErrorApi(403, 'Los clientes solo pueden reprogramar o cancelar sus citas');
+    if (!['confirmada', 'completada'].includes(body.estado)) throw new ErrorApi(400, 'Estado inválido');
+    if (body.estado === cita.estado) throw new ErrorApi(400, `La cita ya está ${cita.estado}`);
+    if (body.estado === 'completada' && cita.fecha > U.hoy()) {
+      throw new ErrorApi(400, 'No se puede completar una cita que aún no ocurre');
+    }
+    estadoNuevo = body.estado;
+    cambios.estado = estadoNuevo;
+  }
+
+  let reprogramada = false;
+  if (body.fecha !== undefined || body.hora !== undefined) {
+    const fecha = body.fecha ?? cita.fecha;
+    const hora = body.hora ?? U.hhmm(cita.hora);
+    validarFechaHora(fecha, hora);
+    if (fecha === cita.fecha && U.hhmm(hora) === U.hhmm(cita.hora)) {
+      throw new ErrorApi(400, 'La cita ya tiene esa fecha y hora');
+    }
+    await validarHorarioBarbero(ctx, cita.id_barbero, hora);
+    cambios.fecha = fecha;
+    cambios.hora = U.hhmm(hora);
+    reprogramada = true;
+  }
+  if (!Object.keys(cambios).length) throw new ErrorApi(400, 'No hay cambios que guardar');
+
+  await ctx.repos.sql.actualizarCita(id, cambios);
+  if (estadoNuevo === 'completada') await ctx.repos.sql.marcarPagado(id);
+  const nueva = await ctx.repos.sql.obtenerCita(id);
+
+  const aviso = await efectos(async () => {
+    if (reprogramada) {
+      const cuando = U.fechaLarga(nueva.fecha, nueva.hora);
+      await avisar(ctx, nueva, 'cita_reprogramada',
+        `Tu cita fue reprogramada para el ${cuando}.`,
+        `La cita de ${nueva.cliente} fue reprogramada para el ${cuando}.`);
+      await bitacora(ctx, 'cita_reprogramada', {
+        cita_id: id,
+        anterior: { fecha: cita.fecha, hora: U.hhmm(cita.hora) },
+        nueva: { fecha: nueva.fecha, hora: U.hhmm(nueva.hora) },
+      });
+    }
+    if (estadoNuevo === 'confirmada') {
+      const cuando = U.fechaLarga(nueva.fecha, nueva.hora);
+      await avisar(ctx, nueva, 'cita_confirmada',
+        `Tu cita fue confirmada para el ${cuando}.`,
+        `Se confirmó la cita de ${nueva.cliente} para el ${cuando}.`);
+      await bitacora(ctx, 'cita_confirmada', { cita_id: id, confirmada_por: user.rol });
+    }
+    if (estadoNuevo === 'completada') {
+      await avisar(ctx, nueva, 'cita_completada',
+        'Gracias por tu visita. Cuéntanos qué te pareció tu servicio.',
+        `La cita de ${nueva.cliente} se marcó como completada.`);
+      await bitacora(ctx, 'cita_completada', { cita_id: id, completada_por: user.rol });
+    }
+  });
+  return ok(conAviso({ cita: nueva }, aviso));
+}
+
+// ELIMINAR: por defecto cancela la cita (borrado lógico). Con ?definitivo=true (solo admin)
+// borra la cita y su pago en SQL y toda su huella en Firestore.
+async function eliminarCita(ctx) {
+  const id = idParam(ctx);
+  const cita = await cargarCita(ctx, id);
+  if (String(ctx.query.definitivo) !== 'true') return cancelar(ctx, cita, ctx.query.motivo);
+
+  if (ctx.user.rol !== 'admin') throw new ErrorApi(403, 'Solo el administrador puede eliminar citas definitivamente');
+  await ctx.repos.sql.eliminarCita(id);
+  const aviso = await efectos(async () => {
+    await ctx.repos.nosql.eliminarPorCita(id);
+    await bitacora(ctx, 'cita_eliminada', { cita_id: id, cliente: cita.cliente });
+  });
+  return ok(conAviso({ ok: true }, aviso));
+}
+
+// ---------------------------------------------------------------- reseñas (NoSQL)
+
+async function crearResena(ctx) {
+  const b = ctx.body;
+  const cita_id = U.entero(b.cita_id);
+  if (!cita_id) throw new ErrorApi(400, 'Indica la cita que quieres reseñar');
+  const calificacion = U.entero(b.calificacion);
+  if (!calificacion || calificacion < 1 || calificacion > 5) throw new ErrorApi(400, 'La calificación debe ser de 1 a 5');
+
+  const cita = await ctx.repos.sql.obtenerCita(cita_id);
+  if (!cita) throw new ErrorApi(404, 'La cita no existe');
+  if (cita.id_cliente !== ctx.user.id_usuario) throw new ErrorApi(403, 'Solo puedes reseñar tus propias citas');
+  if (cita.estado !== 'completada') throw new ErrorApi(400, 'Solo se pueden reseñar citas completadas');
+
+  const entrada = b.puntuaciones && typeof b.puntuaciones === 'object' ? b.puntuaciones : {};
+  const puntuaciones = {};
+  for (const k of ['puntualidad', 'trato', 'resultado']) {
+    const v = entrada[k] === undefined ? calificacion : U.entero(entrada[k]);
+    if (!v || v < 1 || v > 5) throw new ErrorApi(400, `La puntuación de ${k} debe ser de 1 a 5`);
+    puntuaciones[k] = v;
+  }
+
+  const resena = await ctx.repos.nosql.crearResena({
+    usuario_id: ctx.user.id_usuario, cita_id, barbero_id: cita.id_barbero, calificacion,
+    comentario: U.texto(b.comentario, 500) || '', puntuaciones,
+  });
+  const aviso = await efectos(() => bitacora(ctx, 'resena_creada', { cita_id, calificacion }));
+  return ok(conAviso({ resena }, aviso), 201);
+}
+
+async function listarResenas(ctx) {
+  const filtro = {};
+  if (ctx.query.barbero_id) {
+    const n = U.entero(ctx.query.barbero_id);
+    if (!n) throw new ErrorApi(400, 'barbero_id inválido');
+    filtro.barbero_id = n;
+  }
+  const [lista, barberos] = await Promise.all([
+    ctx.repos.nosql.listarResenas(filtro), ctx.repos.sql.listarBarberos({ soloActivos: false }),
+  ]);
+  const nombres = new Map(barberos.map((b) => [b.id_barbero, b.nombre]));
+  return ok(lista.map((r) => ({
+    ...r, barbero: nombres.get(r.barbero_id) || `Barbero ${r.barbero_id}`, mia: r.usuario_id === ctx.user.id_usuario,
+  })));
+}
+
+async function eliminarResena(ctx) {
+  const cita_id = idParam(ctx, 'cita_id');
+  const r = await ctx.repos.nosql.obtenerResena(cita_id);
+  if (!r) throw new ErrorApi(404, 'La reseña no existe');
+  if (ctx.user.rol !== 'admin' && r.usuario_id !== ctx.user.id_usuario) {
+    throw new ErrorApi(403, 'Solo puedes eliminar tus propias reseñas');
+  }
+  await ctx.repos.nosql.eliminarResena(cita_id);
+  const aviso = await efectos(() => bitacora(ctx, 'resena_eliminada', { cita_id }));
+  return ok(conAviso({ ok: true }, aviso));
+}
+
+// ---------------------------------------------------------------- notificaciones y actividad (NoSQL)
+
+const listarNotificaciones = async (ctx) =>
+  ok(await ctx.repos.nosql.listarNotificaciones(ctx.user.id_usuario));
+
+async function marcarLeida(ctx) {
+  const id = String(ctx.params.id);
+  if (!/^[\w-]{1,100}$/.test(id)) throw new ErrorApi(400, 'Identificador inválido');
+  await ctx.repos.nosql.marcarLeida(id, ctx.user.id_usuario);
+  return ok({ ok: true });
+}
+
+async function listarActividad(ctx) {
+  const [lista, usuarios] = await Promise.all([
+    ctx.repos.nosql.listarActividad(100), ctx.repos.sql.listarUsuarios(),
+  ]);
+  const nombres = new Map(usuarios.map((u) => [u.id_usuario, `${u.nombre} ${u.apellidos}`]));
+  return ok(lista.map((a) => ({ ...a, usuario: nombres.get(a.usuario_id) || 'Usuario desconocido' })));
+}
+
+module.exports = {
+  salud, login, registro, me,
+  listarServicios, crearServicio, actualizarServicio, eliminarServicio, listarBarberos, listarUsuarios,
+  disponibilidad, listarCitas, obtenerCita, crearCita, actualizarCita, eliminarCita,
+  crearResena, listarResenas, eliminarResena, listarNotificaciones, marcarLeida, listarActividad,
+};
+
+};
+M["rutas"] = function (module, exports, require, process) {
+'use strict';
+
+const H = require('./handlers');
+
+const TODOS = ['admin', 'barbero', 'cliente'];
+const ADMIN = ['admin'];
+
+// Tabla de endpoints REST y permisos por rol.
+// publica: true  -> no requiere sesión.   roles: [...] -> roles autorizados.
+module.exports = [
+  // Estado del sistema y autenticación
+  { metodo: 'GET',  ruta: '/api/salud',          publica: true, handler: H.salud },
+  { metodo: 'POST', ruta: '/api/auth/login',     publica: true, handler: H.login },
+  { metodo: 'POST', ruta: '/api/auth/registro',  publica: true, handler: H.registro },
+  { metodo: 'GET',  ruta: '/api/me',             roles: TODOS, handler: H.me },
+
+  // Catálogos (Supabase)
+  { metodo: 'GET',    ruta: '/api/servicios',     roles: TODOS, handler: H.listarServicios },
+  { metodo: 'POST',   ruta: '/api/servicios',     roles: ADMIN, handler: H.crearServicio },
+  { metodo: 'PUT',    ruta: '/api/servicios/:id', roles: ADMIN, handler: H.actualizarServicio },
+  { metodo: 'DELETE', ruta: '/api/servicios/:id', roles: ADMIN, handler: H.eliminarServicio },
+  { metodo: 'GET',    ruta: '/api/barberos',      roles: TODOS, handler: H.listarBarberos },
+  { metodo: 'GET',    ruta: '/api/usuarios',      roles: ADMIN, handler: H.listarUsuarios },
+
+  // Citas: CRUD híbrido (Supabase + Firestore)
+  { metodo: 'GET',    ruta: '/api/disponibilidad', roles: TODOS, handler: H.disponibilidad },
+  { metodo: 'GET',    ruta: '/api/citas',          roles: TODOS, handler: H.listarCitas },
+  { metodo: 'POST',   ruta: '/api/citas',          roles: ['admin', 'cliente'], handler: H.crearCita },
+  { metodo: 'GET',    ruta: '/api/citas/:id',      roles: TODOS, handler: H.obtenerCita },
+  { metodo: 'PUT',    ruta: '/api/citas/:id',      roles: TODOS, handler: H.actualizarCita },
+  { metodo: 'DELETE', ruta: '/api/citas/:id',      roles: TODOS, handler: H.eliminarCita },
+
+  // Reseñas, notificaciones y actividad (Firestore)
+  { metodo: 'GET',    ruta: '/api/resenas',           roles: TODOS, handler: H.listarResenas },
+  { metodo: 'POST',   ruta: '/api/resenas',           roles: ['cliente'], handler: H.crearResena },
+  { metodo: 'DELETE', ruta: '/api/resenas/:cita_id',  roles: ['admin', 'cliente'], handler: H.eliminarResena },
+  { metodo: 'GET',    ruta: '/api/notificaciones',    roles: TODOS, handler: H.listarNotificaciones },
+  { metodo: 'PUT',    ruta: '/api/notificaciones/:id/leida', roles: TODOS, handler: H.marcarLeida },
+  { metodo: 'GET',    ruta: '/api/actividad',         roles: ADMIN, handler: H.listarActividad },
+];
+
+};
+M["nucleo"] = function (module, exports, require, process) {
+'use strict';
+
+const { ErrorApi, ErrorNegocio, STATUS } = require('./errores');
+const RUTAS = require('./rutas');
+
+// Convierte "/api/citas/:id" en una expresión regular con sus nombres de parámetro
+const compiladas = RUTAS.map((def) => {
+  const nombres = [];
+  const patron = def.ruta.replace(/:([a-z_]+)/gi, (_, n) => { nombres.push(n); return '([^/]+)'; });
+  return { def, nombres, regex: new RegExp(`^${patron}/?$`) };
+});
+
+function coincidir(metodo, ruta) {
+  let existe = false;
+  for (const r of compiladas) {
+    const m = r.regex.exec(ruta);
+    if (!m) continue;
+    existe = true;
+    if (r.def.metodo !== metodo) continue;
+    const params = {};
+    r.nombres.forEach((n, i) => {
+      try { params[n] = decodeURIComponent(m[i + 1]); } catch { throw new ErrorApi(400, 'Ruta inválida'); }
+    });
+    return { def: r.def, params };
+  }
+  if (existe) throw new ErrorApi(405, 'Método no permitido');
+  return null;
+}
+
+// El núcleo recibe una petición ya "aplanada" y devuelve { status, body }.
+// Express (server.js) y las pruebas usan exactamente este mismo código.
+function crearNucleo(repos) {
+  async function ejecutar({ metodo, ruta, query = {}, headers = {}, body = {} }) {
+    try {
+      const m = coincidir(metodo, ruta);
+      if (!m) throw new ErrorApi(404, 'Ruta no encontrada');
+
+      let user = null;
+      if (!m.def.publica) {
+        const token = /^Bearer\s+(.+)$/i.exec(headers.authorization || '')?.[1];
+        if (!token) throw new ErrorApi(401, 'Inicia sesión para continuar');
+        user = await repos.sql.usuarioPorToken(token);
+        if (!user) throw new ErrorApi(401, 'Sesión inválida o expirada');
+        if (m.def.roles && !m.def.roles.includes(user.rol)) {
+          throw new ErrorApi(403, `El rol "${user.rol}" no tiene permiso para esta acción`);
+        }
+      }
+
+      const cuerpo = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+      return await m.def.handler({ user, params: m.params, query, body: cuerpo, headers, repos });
+    } catch (e) {
+      if (e instanceof ErrorApi) return { status: e.status, body: { error: e.message } };
+      if (e instanceof ErrorNegocio) return { status: STATUS[e.codigo] || 400, body: { error: e.message } };
+      console.error('[Error interno]', e);
+      return { status: 500, body: { error: 'Error interno del servidor' } };
+    }
+  }
+
+  return { ejecutar };
+}
+
+module.exports = { crearNucleo };
+
+};
+M["memoria"] = function (module, exports, require, process) {
+'use strict';
+
+// Bases de datos EN MEMORIA con la misma interfaz que repos/sql.js y repos/nosql.js.
+// Solo sirven para las pruebas automáticas y para "npm run demo" (probar la interfaz
+// sin conectarse a la nube). El sistema real usa Supabase y Firestore.
+
+const { ErrorNegocio } = require('../errores');
+const U = require('../util');
+
+const PASSWORD_DEMO = 'Barberia#2026';
+
+function crearMemoria({ hoy = U.hoy() } = {}) {
+  const suma = (dias) => {
+    const [y, m, d] = hoy.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + dias)).toISOString().slice(0, 10);
+  };
+  const ahora = () => new Date().toISOString();
+
+  // ------------------------------------------------------------------ SQL
+  const roles = [
+    { id_rol: 1, nombre_rol: 'admin' }, { id_rol: 2, nombre_rol: 'barbero' }, { id_rol: 3, nombre_rol: 'cliente' },
+  ];
+  const usuarios = [
+    ['a0000000-0000-4000-8000-000000000001', 'Mariana', 'López Ruiz', 'admin@barberia.test', '5512340001', 1],
+    ['b0000000-0000-4000-8000-000000000001', 'Luis', 'Ramírez Soto', 'luis@barberia.test', '5512340011', 2],
+    ['b0000000-0000-4000-8000-000000000002', 'Diego', 'Torres Vega', 'diego@barberia.test', '5512340012', 2],
+    ['b0000000-0000-4000-8000-000000000003', 'Marco', 'Hernández Díaz', 'marco@barberia.test', '5512340013', 2],
+    ['c0000000-0000-4000-8000-000000000001', 'Carlos', 'Mendoza Parra', 'carlos@correo.test', '5598760001', 3],
+    ['c0000000-0000-4000-8000-000000000002', 'Sofía', 'Vargas León', 'sofia@correo.test', '5598760002', 3],
+    ['c0000000-0000-4000-8000-000000000003', 'Jorge', 'Salinas Cano', 'jorge@correo.test', '5598760003', 3],
+    ['c0000000-0000-4000-8000-000000000004', 'Valeria', 'Cruz Ibarra', 'valeria@correo.test', '5598760004', 3],
+    ['c0000000-0000-4000-8000-000000000005', 'Ricardo', 'Peña Montes', 'ricardo@correo.test', '5598760005', 3],
+  ].map(([id_usuario, nombre, apellidos, correo, telefono, id_rol]) => (
+    { id_usuario, nombre, apellidos, correo, telefono, id_rol, creado_en: ahora() }));
+  const barberos = [
+    { id_barbero: 1, id_usuario: usuarios[1].id_usuario, especialidad: 'Corte clásico y fade', hora_inicio: '10:00', hora_fin: '19:00', activo: true },
+    { id_barbero: 2, id_usuario: usuarios[2].id_usuario, especialidad: 'Barba y perfilado', hora_inicio: '11:00', hora_fin: '20:00', activo: true },
+    { id_barbero: 3, id_usuario: usuarios[3].id_usuario, especialidad: 'Corte moderno y color', hora_inicio: '10:00', hora_fin: '18:00', activo: true },
+  ];
+  const servicios = [
+    [1, 'Corte clásico', 'Corte a tijera o máquina con acabado clásico', 30, 150],
+    [2, 'Corte fade', 'Corte degradado con máquina y navaja', 45, 180],
+    [3, 'Arreglo de barba', 'Perfilado y recorte de barba', 30, 120],
+    [4, 'Corte + barba', 'Paquete de corte y arreglo de barba', 60, 250],
+    [5, 'Afeitado clásico', 'Afeitado con toalla caliente y navaja', 30, 140],
+    [6, 'Tinte', 'Aplicación de color con lavado incluido', 90, 400],
+  ].map(([id_servicio, nombre_servicio, descripcion, duracion_min, precio]) => (
+    { id_servicio, nombre_servicio, descripcion, duracion_min, precio, activo: true }));
+  const U_ = (n) => usuarios[n].id_usuario; // 4..8 = clientes
+  const citas = [
+    [1, U_(4), 1, 1, suma(-10), '10:00', 'completada'],
+    [2, U_(5), 2, 3, suma(-10), '12:00', 'completada'],
+    [3, U_(6), 3, 2, suma(-9), '11:00', 'completada'],
+    [4, U_(7), 1, 4, suma(-8), '16:00', 'completada'],
+    [5, U_(8), 2, 5, suma(-7), '13:00', 'cancelada'],
+    [6, U_(4), 3, 6, suma(-6), '15:00', 'completada'],
+    [7, U_(5), 1, 2, hoy, '10:30', 'confirmada'],
+    [8, U_(6), 2, 4, hoy, '17:00', 'confirmada'],
+    [9, U_(7), 3, 1, suma(1), '12:00', 'pendiente'],
+    [10, U_(8), 1, 3, suma(1), '10:00', 'pendiente'],
+  ].map(([id_cita, id_cliente, id_barbero, id_servicio, fecha, hora, estado]) => (
+    { id_cita, id_cliente, id_barbero, id_servicio, fecha, hora: `${hora}:00`, estado }));
+  const pagos = citas.filter((c) => c.estado !== 'cancelada').map((c, i) => ({
+    id_pago: i + 1, id_cita: c.id_cita,
+    monto: servicios.find((s) => s.id_servicio === c.id_servicio).precio,
+    metodo: ['efectivo', 'tarjeta', 'transferencia'][i % 3],
+    estado_pago: c.estado === 'completada' ? 'pagado' : 'pendiente',
+    fecha_pago: c.estado === 'completada' ? ahora() : null,
+  }));
+  const contrasenas = new Map();   // correo -> contraseña de cuentas registradas
+  const sesiones = new Map();      // token -> id_usuario
+  let sigCita = 11; let sigPago = pagos.length + 1; let sigServicio = 7; let sigToken = 1;
+
+  const rolDe = (u) => roles.find((r) => r.id_rol === u.id_rol).nombre_rol;
+  const nombreDe = (id) => { const u = usuarios.find((x) => x.id_usuario === id); return `${u.nombre} ${u.apellidos}`; };
+  const perfil = (u) => {
+    const rol = rolDe(u);
+    const b = rol === 'barbero' ? barberos.find((x) => x.id_usuario === u.id_usuario) : null;
+    return {
+      id_usuario: u.id_usuario, nombre: u.nombre, apellidos: u.apellidos, correo: u.correo,
+      telefono: u.telefono, rol, id_barbero: b ? b.id_barbero : null,
+    };
+  };
+  const vista = (c) => {
+    const s = servicios.find((x) => x.id_servicio === c.id_servicio);
+    const b = barberos.find((x) => x.id_barbero === c.id_barbero);
+    const p = pagos.find((x) => x.id_cita === c.id_cita);
+    return {
+      id_cita: c.id_cita, fecha: c.fecha, hora: c.hora, estado: c.estado,
+      id_cliente: c.id_cliente, cliente: nombreDe(c.id_cliente),
+      id_barbero: c.id_barbero, barbero: nombreDe(b.id_usuario),
+      id_servicio: c.id_servicio, servicio: s.nombre_servicio, duracion_min: s.duracion_min,
+      monto: p ? p.monto : null, metodo: p ? p.metodo : null, estado_pago: p ? p.estado_pago : null,
+    };
+  };
+  const ocupa = (c, id_barbero, fecha, hora, ignorar) =>
+    c.id_cita !== ignorar && c.estado !== 'cancelada' && c.id_barbero === id_barbero && c.fecha === fecha && c.hora === hora;
+  const aBarbero = (b) => ({
+    id_barbero: b.id_barbero, id_usuario: b.id_usuario, nombre: nombreDe(b.id_usuario),
+    especialidad: b.especialidad, hora_inicio: b.hora_inicio, hora_fin: b.hora_fin, activo: b.activo,
+  });
+
+  const sql = {
+    async ping() {},
+
+    async iniciarSesion(correo, password) {
+      const u = usuarios.find((x) => x.correo === correo);
+      const valida = u && (contrasenas.get(correo) ?? PASSWORD_DEMO) === password;
+      if (!valida) throw new ErrorNegocio('CREDENCIALES', 'Correo o contraseña incorrectos');
+      const token = `tok_${sigToken++}`;
+      sesiones.set(token, u.id_usuario);
+      return token;
+    },
+    async usuarioPorToken(token) {
+      const id = sesiones.get(token);
+      const u = id && usuarios.find((x) => x.id_usuario === id);
+      return u ? perfil(u) : null;
+    },
+    async registrarCliente({ nombre, apellidos, correo, telefono, password }) {
+      if (usuarios.some((u) => u.correo === correo)) throw new ErrorNegocio('DUPLICADO', 'Ya existe una cuenta con ese correo');
+      const u = {
+        id_usuario: `d0000000-0000-4000-8000-${String(usuarios.length + 1).padStart(12, '0')}`,
+        nombre, apellidos, correo, telefono, id_rol: 3, creado_en: ahora(),
+      };
+      usuarios.push(u);
+      contrasenas.set(correo, password);
+      return perfil(u);
+    },
+    async listarUsuarios() {
+      return usuarios.map((u) => ({ ...perfil(u), creado_en: u.creado_en }))
+        .map(({ id_barbero, ...resto }) => resto);
+    },
+
+    async listarServicios({ soloActivos }) {
+      return servicios.filter((s) => !soloActivos || s.activo).map((s) => ({ ...s }));
+    },
+    async crearServicio(c) {
+      if (servicios.some((s) => s.nombre_servicio === c.nombre_servicio)) throw new ErrorNegocio('DUPLICADO', 'Ya existe un servicio con ese nombre');
+      const s = { id_servicio: sigServicio++, descripcion: null, activo: true, ...c };
+      servicios.push(s);
+      return { ...s };
+    },
+    async actualizarServicio(id, c) {
+      const s = servicios.find((x) => x.id_servicio === id);
+      if (!s) throw new ErrorNegocio('NO_ENCONTRADO', 'El servicio no existe');
+      if (c.nombre_servicio && servicios.some((x) => x !== s && x.nombre_servicio === c.nombre_servicio)) {
+        throw new ErrorNegocio('DUPLICADO', 'Ya existe un servicio con ese nombre');
+      }
+      Object.assign(s, c);
+      return { ...s };
+    },
+    async eliminarServicio(id) {
+      const i = servicios.findIndex((x) => x.id_servicio === id);
+      if (i < 0) throw new ErrorNegocio('NO_ENCONTRADO', 'El servicio no existe');
+      if (citas.some((c) => c.id_servicio === id)) {
+        throw new ErrorNegocio('REFERENCIADO', 'El servicio tiene citas registradas: desactívalo en lugar de eliminarlo');
+      }
+      servicios.splice(i, 1);
+    },
+
+    async listarBarberos({ soloActivos }) {
+      return barberos.filter((b) => !soloActivos || b.activo).map(aBarbero);
+    },
+    async obtenerBarbero(id) {
+      const b = barberos.find((x) => x.id_barbero === id);
+      return b ? aBarbero(b) : null;
+    },
+
+    async listarCitas(f) {
+      return citas.filter((c) => Object.entries(f).every(([k, v]) => c[k] === v))
+        .map(vista)
+        .sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`));
+    },
+    async obtenerCita(id) {
+      const c = citas.find((x) => x.id_cita === id);
+      return c ? vista(c) : null;
+    },
+    // Replica las reglas de la función SQL crear_cita_con_pago
+    async crearCita({ id_cliente, id_barbero, id_servicio, fecha, hora, metodo }) {
+      const b = barberos.find((x) => x.id_barbero === id_barbero);
+      if (!b || !b.activo) throw new ErrorNegocio('REGLA', `El barbero ${id_barbero} no existe o no está activo`);
+      if (hora < b.hora_inicio || hora >= b.hora_fin) {
+        throw new ErrorNegocio('REGLA', `La hora ${hora}:00 está fuera del horario del barbero (${b.hora_inicio}:00 a ${b.hora_fin}:00)`);
+      }
+      if (fecha < hoy) throw new ErrorNegocio('REGLA', 'No se pueden reservar citas en fechas pasadas');
+      const s = servicios.find((x) => x.id_servicio === id_servicio && x.activo);
+      if (!s) throw new ErrorNegocio('REGLA', `El servicio ${id_servicio} no existe o no está activo`);
+      if (!usuarios.some((u) => u.id_usuario === id_cliente)) throw new ErrorNegocio('REGLA', 'El cliente, el barbero o el servicio no existen');
+      if (citas.some((c) => ocupa(c, id_barbero, fecha, `${hora}:00`))) {
+        throw new ErrorNegocio('DUPLICADO', 'Ese horario ya está ocupado con otra cita');
+      }
+      const c = { id_cita: sigCita++, id_cliente, id_barbero, id_servicio, fecha, hora: `${hora}:00`, estado: 'pendiente' };
+      citas.push(c);
+      pagos.push({ id_pago: sigPago++, id_cita: c.id_cita, monto: s.precio, metodo, estado_pago: 'pendiente', fecha_pago: null });
+      return c.id_cita;
+    },
+    async actualizarCita(id, cambios) {
+      const c = citas.find((x) => x.id_cita === id);
+      const nuevo = { ...c, ...cambios };
+      if (cambios.hora) nuevo.hora = `${cambios.hora}:00`;
+      if (nuevo.estado !== 'cancelada' && citas.some((o) => ocupa(o, nuevo.id_barbero, nuevo.fecha, nuevo.hora, id))) {
+        throw new ErrorNegocio('DUPLICADO', 'Ese horario ya está ocupado con otra cita');
+      }
+      Object.assign(c, nuevo);
+    },
+    async eliminarCita(id) {
+      const i = citas.findIndex((x) => x.id_cita === id);
+      if (i >= 0) citas.splice(i, 1);
+      const j = pagos.findIndex((p) => p.id_cita === id);
+      if (j >= 0) pagos.splice(j, 1);
+    },
+    async marcarPagado(id_cita) {
+      const p = pagos.find((x) => x.id_cita === id_cita);
+      if (p) { p.estado_pago = 'pagado'; p.fecha_pago = ahora(); }
+    },
+    async horasOcupadas(id_barbero, fecha) {
+      return citas.filter((c) => c.estado !== 'cancelada' && c.id_barbero === id_barbero && c.fecha === fecha).map((c) => c.hora);
+    },
+  };
+
+  // ------------------------------------------------------------------ NoSQL
+  const col = { notificaciones: new Map(), resenas: new Map(), actividad: new Map() };
+  let sigDoc = 1;
+  const sembrar = (coleccion, id, doc) => col[coleccion].set(id, doc);
+  const iso = (dias, hora = '12:00:00') => `${suma(dias)}T${hora}Z`;
+  const cli = (n) => usuarios[n].id_usuario;
+
+  sembrar('resenas', 'resena_cita_1', { usuario_id: cli(4), cita_id: 1, barbero_id: 1, calificacion: 5, comentario: 'Excelente corte y muy puntual.', puntuaciones: { puntualidad: 5, trato: 5, resultado: 5 }, creado_en: iso(-10, '17:00:00') });
+  sembrar('resenas', 'resena_cita_2', { usuario_id: cli(5), cita_id: 2, barbero_id: 2, calificacion: 4, comentario: 'La barba quedó muy bien perfilada.', puntuaciones: { puntualidad: 4, trato: 5, resultado: 4 }, creado_en: iso(-10, '19:00:00') });
+  sembrar('resenas', 'resena_cita_3', { usuario_id: cli(6), cita_id: 3, barbero_id: 3, calificacion: 5, comentario: 'El fade quedó exactamente como lo pedí.', puntuaciones: { puntualidad: 5, trato: 4, resultado: 5 }, creado_en: iso(-9, '18:00:00') });
+  sembrar('notificaciones', 'notif_cita_4', { usuario_id: cli(7), tipo: 'cita_completada', mensaje: 'Gracias por tu visita. Cuéntanos qué te pareció tu servicio.', leida: false, datos_cita: { cita_id: 4, fecha: suma(-8), hora: '16:00', servicio: 'Corte + barba', barbero: 'Luis Ramírez Soto' }, creado_en: iso(-8, '23:00:00') });
+  sembrar('notificaciones', 'notif_cita_7', { usuario_id: cli(5), tipo: 'cita_confirmada', mensaje: 'Tu cita fue confirmada.', leida: false, datos_cita: { cita_id: 7, fecha: hoy, hora: '10:30', servicio: 'Corte fade', barbero: 'Luis Ramírez Soto' }, creado_en: iso(-1, '16:00:00') });
+  sembrar('actividad', 'act_01', { usuario_id: cli(4), accion: 'inicio_sesion', detalle: { rol: 'cliente' }, creado_en: iso(-10, '15:50:00') });
+  sembrar('actividad', 'act_02', { usuario_id: cli(8), accion: 'cita_cancelada', detalle: { cita_id: 5, motivo: 'Cambio de planes', cancelada_por: 'cliente' }, creado_en: iso(-8, '14:55:00') });
+
+  const crecer = (doc) => ({ ...doc, creado_en: ahora() });
+  const comoLista = (m) => [...m.entries()].map(([id, d]) => ({ id, ...d }));
+  const nuevoPrimero = (a, b) => String(b.creado_en).localeCompare(String(a.creado_en));
+
+  const nosql = {
+    async ping() {},
+
+    async crearNotificacion(doc) { const id = `notif_${sigDoc++}`; col.notificaciones.set(id, crecer(doc)); return id; },
+    async listarNotificaciones(usuario_id) {
+      return comoLista(col.notificaciones).filter((n) => n.usuario_id === usuario_id).sort(nuevoPrimero).slice(0, 50);
+    },
+    async marcarLeida(id, usuario_id) {
+      const n = col.notificaciones.get(id);
+      if (!n || n.usuario_id !== usuario_id) throw new ErrorNegocio('NO_ENCONTRADO', 'La notificación no existe');
+      n.leida = true;
+    },
+
+    async registrarActividad({ usuario_id, accion, detalle }) {
+      col.actividad.set(`act_${sigDoc++}`, crecer({ usuario_id, accion, detalle }));
+    },
+    async listarActividad(limite) { return comoLista(col.actividad).sort(nuevoPrimero).slice(0, limite); },
+
+    async crearResena(doc) {
+      const id = `resena_cita_${doc.cita_id}`;
+      if (col.resenas.has(id)) throw new ErrorNegocio('DUPLICADO', 'Esta cita ya tiene una reseña');
+      col.resenas.set(id, crecer(doc));
+      return { id, ...col.resenas.get(id) };
+    },
+    async obtenerResena(cita_id) {
+      const id = `resena_cita_${cita_id}`;
+      return col.resenas.has(id) ? { id, ...col.resenas.get(id) } : null;
+    },
+    async listarResenas({ barbero_id } = {}) {
+      return comoLista(col.resenas).filter((r) => !barbero_id || r.barbero_id === barbero_id).sort(nuevoPrimero);
+    },
+    async eliminarResena(cita_id) { col.resenas.delete(`resena_cita_${cita_id}`); },
+
+    async eliminarPorCita(cita_id) {
+      for (const [id, d] of col.notificaciones) if (d.datos_cita && d.datos_cita.cita_id === cita_id) col.notificaciones.delete(id);
+      for (const [id, d] of col.actividad) if (d.detalle && d.detalle.cita_id === cita_id) col.actividad.delete(id);
+      for (const [id, d] of col.resenas) if (d.cita_id === cita_id) col.resenas.delete(id);
+    },
+  };
+
+  // `datos` expone el estado interno para las pruebas (no lo usa la aplicación)
+  return { sql, nosql, datos: { citas, pagos, servicios, col } };
+}
+
+module.exports = { crearMemoria, PASSWORD_DEMO };
+
+};
+  const cache = {};
+  function req(nombre) {
+    const k = nombre.split('/').pop().replace(/\.js$/, '');
+    if (!M[k]) throw new Error('Módulo no incluido en la vista previa: ' + nombre);
+    if (!cache[k]) {
+      const m = { exports: {} };
+      cache[k] = m;
+      M[k](m, m.exports, req, { env: {}, argv: [] });
+    }
+    return cache[k].exports;
+  }
+  const nucleo = req('nucleo').crearNucleo(req('memoria').crearMemoria());
+  const fetchReal = window.fetch.bind(window);
+
+  // La interfaz llama a /api/...; aquí esas llamadas se resuelven dentro del navegador
+  window.fetch = async function (url, opciones) {
+    opciones = opciones || {};
+    const u = new URL(String(url), 'http://vista.previa');
+    if (!u.pathname.startsWith('/api/')) return fetchReal(url, opciones);
+    let body = {};
+    try { body = opciones.body ? JSON.parse(opciones.body) : {}; } catch (e) { body = {}; }
+    const headers = {};
+    Object.entries(opciones.headers || {}).forEach(([k, v]) => { headers[k.toLowerCase()] = v; });
+    await new Promise((r) => setTimeout(r, 60)); // simula el viaje por la red
+    const r = await nucleo.ejecutar({
+      metodo: (opciones.method || 'GET').toUpperCase(), ruta: u.pathname,
+      query: Object.fromEntries(u.searchParams), headers, body,
+    });
+    return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json' } });
+  };
+})();</script>
+<script>'use strict';
+
+/* Interfaz web del sistema de citas. JavaScript puro: solo habla con la API (/api/*),
+   nunca con las bases de datos. El token de sesión de Supabase Auth se guarda en sessionStorage. */
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dinero = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+const hhmm = (h) => String(h).slice(0, 5);
+const fechaBonita = (f) => f.split('-').reverse().join('/');
+const fechaHora = (iso) => new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+const estrellas = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const hoyLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function guardado(clave, valor) {
+  try {
+    if (valor === undefined) return sessionStorage.getItem(clave);
+    if (valor === null) sessionStorage.removeItem(clave); else sessionStorage.setItem(clave, valor);
+  } catch { /* el navegador puede bloquear el almacenamiento */ }
+  return null;
+}
+
+const S = { token: guardado('token'), user: null, barberos: null, citas: new Map() };
+
+/* ------------------------------------------------------------------ utilidades de interfaz */
+
+function aviso(texto, tipo = 'info') {
+  const el = document.createElement('div');
+  el.className = `aviso ${tipo}`;
+  el.setAttribute('role', 'status');
+  el.textContent = texto;
+  $('#avisos').appendChild(el);
+  setTimeout(() => el.remove(), tipo === 'error' ? 6500 : 4000);
+}
+
+function abrirModal({ titulo, cuerpo, pie = '' }) {
+  const d = $('#modal');
+  $('#modal-titulo').textContent = titulo;
+  $('#modal-cuerpo').innerHTML = cuerpo;
+  $('#modal-pie').innerHTML = pie;
+  if (!d.open) d.showModal();
+  return d;
+}
+const cerrarModal = () => { const d = $('#modal'); if (d.open) d.close(); };
+
+// Escribe un texto si el elemento sigue en pantalla (la persona pudo cambiar de vista mientras se esperaba la API)
+const poner = (selector, texto) => { const el = $(selector); if (el) el.textContent = texto; };
+
+$('#modal').addEventListener('click', (e) => {
+  if (e.target.closest('[data-cerrar]') || e.target === $('#modal')) cerrarModal();
+});
+
+function confirmar(texto, { si = 'Confirmar', peligro = false, extra = '' } = {}) {
+  return new Promise((resolver) => {
+    const d = abrirModal({
+      titulo: 'Confirmar',
+      cuerpo: `<p>${esc(texto)}</p>${extra}`,
+      pie: `<button type="button" class="btn btn-outline-secondary" data-no>Volver</button>
+            <button type="button" class="btn ${peligro ? 'btn-danger' : 'btn-oro'}" data-si>${esc(si)}</button>`,
+    });
+    let hecho = false;
+    const fin = (v) => {
+      if (hecho) return;
+      hecho = true;
+      d.removeEventListener('click', alClic);
+      d.removeEventListener('close', alCerrar);
+      resolver(v);
+      cerrarModal();
+    };
+    const alClic = (e) => {
+      if (e.target.closest('[data-si]')) fin(true);
+      else if (e.target.closest('[data-no]')) fin(false);
+    };
+    const alCerrar = () => fin(false);
+    d.addEventListener('click', alClic);
+    d.addEventListener('close', alCerrar);
+  });
+}
+
+async function api(ruta, { metodo = 'GET', body } = {}) {
+  const r = await fetch(`/api${ruta}`, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: `Bearer ${S.token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let datos = null;
+  try { datos = await r.json(); } catch { /* respuesta sin cuerpo */ }
+  if (r.status === 401 && S.token) {
+    cerrarSesion();
+    throw new Error('Tu sesión expiró. Inicia sesión de nuevo.');
+  }
+  if (!r.ok) throw new Error((datos && datos.error) || `Error ${r.status}`);
+  if (datos && datos.aviso) aviso(datos.aviso, 'error');
+  return datos;
+}
+
+async function cargarBarberos(forzar = false) {
+  if (!S.barberos || forzar) S.barberos = await api('/barberos');
+  return S.barberos;
+}
+
+async function estadoNube(claro = false) {
+  let e = { supabase: false, firestore: false };
+  try { e = await (await fetch('/api/salud')).json(); } catch { /* sin conexión con el servidor */ }
+  const p = (ok, nombre, motor) => `<span><i class="punto ${ok ? 'ok' : 'mal'}"></i>${nombre} (${motor})</span>`;
+  return `<div class="nube ${claro ? 'claro' : ''}">${p(e.supabase, 'Supabase', 'SQL')}${p(e.firestore, 'Firestore', 'NoSQL')}</div>`;
+}
+
+/* ------------------------------------------------------------------ sesión */
+
+function cerrarSesion() {
+  guardado('token', null);
+  Object.assign(S, { token: null, user: null, barberos: null });
+  S.citas.clear();
+  pintarLogin();
+}
+
+async function pintarLogin(modo = 'entrar') {
+  const entrar = modo === 'entrar';
+  $('#app').innerHTML = `
+    <div class="acceso"><div class="acceso-caja">
+      <div class="marca"><div class="logo">✂</div><h1>Barbería</h1><p>Reserva tu cita en línea</p></div>
+      <div class="tarjeta">
+        <div class="pestanas">
+          <button type="button" data-modo="entrar" class="${entrar ? 'activa' : ''}">Ingresar</button>
+          <button type="button" data-modo="registro" class="${entrar ? '' : 'activa'}">Crear cuenta</button>
+        </div>
+        ${entrar ? `
+        <form id="f-login" class="formulario" novalidate>
+          <div><label for="l-correo">Correo</label><input id="l-correo" type="email" class="form-control" autocomplete="username" required></div>
+          <div><label for="l-pass">Contraseña</label><input id="l-pass" type="password" class="form-control" autocomplete="current-password" required></div>
+          <div class="error-form" id="l-error" role="alert"></div>
+          <button class="btn btn-oro" type="submit">Ingresar</button>
+        </form>` : `
+        <form id="f-registro" class="formulario" novalidate>
+          <div class="fila2">
+            <div><label for="r-nombre">Nombre</label><input id="r-nombre" class="form-control" autocomplete="given-name" required></div>
+            <div><label for="r-apellidos">Apellidos</label><input id="r-apellidos" class="form-control" autocomplete="family-name" required></div>
+          </div>
+          <div><label for="r-correo">Correo</label><input id="r-correo" type="email" class="form-control" autocomplete="email" required></div>
+          <div><label for="r-tel">Teléfono (10 dígitos)</label><input id="r-tel" type="tel" inputmode="numeric" class="form-control" autocomplete="tel"></div>
+          <div><label for="r-pass">Contraseña (mínimo 8 caracteres)</label><input id="r-pass" type="password" class="form-control" autocomplete="new-password" required></div>
+          <div class="error-form" id="r-error" role="alert"></div>
+          <button class="btn btn-oro" type="submit">Crear cuenta</button>
+        </form>`}
+      </div>
+      <div id="estado-login"></div>
+    </div></div>`;
+
+  document.querySelectorAll('.pestanas button').forEach((b) => b.addEventListener('click', () => pintarLogin(b.dataset.modo)));
+  estadoNube().then((h) => { const c = $('#estado-login'); if (c) c.innerHTML = h; });
+
+  if (entrar) {
+    $('#f-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const boton = e.submitter; boton.disabled = true;
+      try {
+        const r = await api('/auth/login', { metodo: 'POST', body: { correo: $('#l-correo').value, password: $('#l-pass').value } });
+        S.token = r.token; S.user = r.usuario; guardado('token', r.token);
+        await iniciarApp();
+      } catch (err) { poner('#l-error', err.message); boton.disabled = false; }
+    });
+  } else {
+    $('#f-registro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const boton = e.submitter; boton.disabled = true;
+      const datos = {
+        nombre: $('#r-nombre').value, apellidos: $('#r-apellidos').value, correo: $('#r-correo').value,
+        telefono: $('#r-tel').value, password: $('#r-pass').value,
+      };
+      try {
+        await api('/auth/registro', { metodo: 'POST', body: datos });
+        const r = await api('/auth/login', { metodo: 'POST', body: { correo: datos.correo, password: datos.password } });
+        S.token = r.token; S.user = r.usuario; guardado('token', r.token);
+        aviso('¡Cuenta creada! Ya puedes reservar tu primera cita.', 'ok');
+        await iniciarApp();
+      } catch (err) { poner('#r-error', err.message); boton.disabled = false; }
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ estructura principal */
+
+const MENU = {
+  cliente: [['citas', 'Mis citas'], ['nueva', 'Nueva cita'], ['resenas', 'Reseñas'], ['notif', 'Notificaciones']],
+  barbero: [['citas', 'Mi agenda'], ['resenas', 'Reseñas'], ['notif', 'Notificaciones']],
+  admin: [['citas', 'Citas'], ['nueva', 'Nueva cita'], ['servicios', 'Servicios'], ['usuarios', 'Usuarios'], ['resenas', 'Reseñas'], ['actividad', 'Actividad']],
+};
+
+async function iniciarApp() {
+  await cargarBarberos(true);
+  $('#app').innerHTML = `
+    <header class="barra"><div class="barra-in">
+      <div class="logo-mini">✂</div><span class="titulo">Barbería · Citas</span>
+      <div class="usuario"><span id="nombre-usuario"></span><span class="rol" id="rol-usuario"></span>
+        <button type="button" class="btn btn-sm btn-outline-light" id="salir">Salir</button></div>
+    </div>
+    <nav class="menu"><div class="menu-in" id="menu"></div></nav></header>
+    <main id="contenido"></main>
+    <footer id="pie-app"></footer>`;
+  $('#nombre-usuario').textContent = `${S.user.nombre} ${S.user.apellidos}`;
+  $('#rol-usuario').textContent = S.user.rol;
+  $('#salir').addEventListener('click', cerrarSesion);
+  $('#menu').innerHTML = MENU[S.user.rol].map(([k, t]) =>
+    `<a data-vista="${k}">${esc(t)}${k === 'notif' ? '<span class="insignia" id="insignia" hidden>0</span>' : ''}</a>`).join('');
+  $('#menu').addEventListener('click', (e) => { const a = e.target.closest('[data-vista]'); if (a) mostrar(a.dataset.vista); });
+  estadoNube(true).then((h) => { const f = $('#pie-app'); if (f) f.innerHTML = h; });
+  actualizarInsignia();
+  mostrar('citas');
+}
+
+async function mostrar(vista) {
+  document.querySelectorAll('#menu [data-vista]').forEach((a) => a.classList.toggle('active', a.dataset.vista === vista));
+  const c = $('#contenido');
+  c.innerHTML = '<div class="vacio">Cargando…</div>';
+  try { await VISTAS[vista](c); } catch (e) { c.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`; }
+}
+
+async function actualizarInsignia() {
+  try {
+    if (S.user.rol === 'admin') return;
+    const n = (await api('/notificaciones')).filter((x) => !x.leida).length;
+    const i = $('#insignia');
+    if (i) { i.textContent = n; i.hidden = n === 0; }
+  } catch { /* la insignia es opcional */ }
+}
+
+/* ------------------------------------------------------------------ selector de horarios */
+
+async function selectorHorario(cont, { id_barbero, fecha, alElegir }) {
+  const n = (cont._n = (cont._n || 0) + 1); // evita que una respuesta lenta pise a una más reciente
+  alElegir(null);
+  const barbero = (await cargarBarberos()).find((b) => b.id_barbero === Number(id_barbero));
+  if (!barbero || !fecha) { cont.innerHTML = '<p class="mini m-0">Elige barbero y fecha para ver los horarios.</p>'; return; }
+  if (fecha < hoyLocal()) { cont.innerHTML = '<p class="text-danger small m-0">Esa fecha ya pasó.</p>'; return; }
+  cont.innerHTML = '<p class="mini m-0">Cargando horarios…</p>';
+  const { ocupadas } = await api(`/disponibilidad?id_barbero=${barbero.id_barbero}&fecha=${fecha}`);
+  if (cont._n !== n) return;
+
+  const ahora = new Date();
+  const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const [h1, m1] = barbero.hora_inicio.split(':').map(Number);
+  const [h2, m2] = barbero.hora_fin.split(':').map(Number);
+  const botones = [];
+  for (let t = h1 * 60 + m1; t + 30 <= h2 * 60 + m2; t += 30) {
+    const h = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    const pasada = fecha === hoyLocal() && t <= minutosAhora;
+    const ocupada = ocupadas.includes(h);
+    botones.push(`<button type="button" class="slot" data-h="${h}" ${pasada || ocupada ? 'disabled' : ''}
+      title="${ocupada ? 'Ocupado' : pasada ? 'Ya pasó' : 'Disponible'}">${h}</button>`);
+  }
+  cont.innerHTML = `<div class="slots">${botones.join('')}</div>
+    <p class="ayuda mt-2 mb-0">Atiende de ${barbero.hora_inicio} a ${barbero.hora_fin}. Los horarios tachados no están disponibles.</p>`;
+  cont.onclick = (e) => {
+    const b = e.target.closest('.slot');
+    if (!b || b.disabled) return;
+    cont.querySelectorAll('.slot').forEach((s) => s.classList.remove('sel'));
+    b.classList.add('sel');
+    alElegir(b.dataset.h);
+  };
+}
+
+/* ------------------------------------------------------------------ citas */
+
+const etiquetaEstado = (e) => `<span class="etiqueta e-${e}">${e}</span>`;
+
+function accionesDe(c) {
+  const rol = S.user.rol;
+  const activa = c.estado === 'pendiente' || c.estado === 'confirmada';
+  const a = [['ver', 'Ver', 'outline-secondary']];
+  if (activa) {
+    a.push(['reprogramar', 'Reprogramar', 'outline-primary']);
+    if (rol !== 'cliente' && c.estado === 'pendiente') a.push(['confirmar', 'Confirmar', 'success']);
+    if (rol !== 'cliente' && c.estado === 'confirmada' && c.fecha <= hoyLocal()) a.push(['completar', 'Completar', 'success']);
+    a.push(['cancelar', 'Cancelar', 'outline-danger']);
+  }
+  if (rol === 'cliente' && c.estado === 'completada') a.push(['resenar', 'Reseñar', 'warning']);
+  if (rol === 'admin') a.push(['eliminar', 'Eliminar', 'danger']);
+  return a.map(([k, t, estilo]) => `<button type="button" class="btn btn-sm btn-${estilo}" data-accion="${k}" data-id="${c.id_cita}">${t}</button>`).join('');
+}
+
+async function vistaCitas(c) {
+  const rol = S.user.rol;
+  const titulo = rol === 'cliente' ? 'Mis citas' : rol === 'barbero' ? 'Mi agenda' : 'Todas las citas';
+  c.innerHTML = `
+    <div class="encabezado"><h2>${titulo}</h2>
+      <div class="d-flex gap-2 align-items-center">
+        ${rol === 'admin' ? `<select id="f-estado" class="form-select form-select-sm" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option><option>pendiente</option><option>confirmada</option><option>completada</option><option>cancelada</option></select>` : ''}
+        ${rol !== 'barbero' ? '<button type="button" class="btn btn-oro btn-sm" id="ir-nueva">+ Nueva cita</button>' : ''}
+      </div></div>
+    <div class="tarjeta p-0"><div class="tabla-scroll" id="tabla-citas"></div></div>`;
+
+  async function cargar() {
+    const estado = $('#f-estado') ? $('#f-estado').value : '';
+    const lista = await api(`/citas${estado ? `?estado=${estado}` : ''}`);
+    S.citas = new Map(lista.map((x) => [x.id_cita, x]));
+    $('#tabla-citas').innerHTML = lista.length ? `
+      <table class="table table-hover align-middle">
+        <thead><tr><th>#</th><th>Fecha</th><th>Hora</th>${rol !== 'cliente' ? '<th>Cliente</th>' : ''}${rol !== 'barbero' ? '<th>Barbero</th>' : ''}
+          <th>Servicio</th><th>Precio</th><th>Estado</th><th>Pago</th><th>Acciones</th></tr></thead>
+        <tbody>${lista.map((x) => `<tr>
+          <td>${x.id_cita}</td><td>${fechaBonita(x.fecha)}</td><td>${hhmm(x.hora)}</td>
+          ${rol !== 'cliente' ? `<td>${esc(x.cliente)}</td>` : ''}${rol !== 'barbero' ? `<td>${esc(x.barbero)}</td>` : ''}
+          <td>${esc(x.servicio)}</td><td>${x.monto == null ? '—' : dinero(x.monto)}</td>
+          <td>${etiquetaEstado(x.estado)}</td>
+          <td>${x.estado_pago ? `<span class="etiqueta ${x.estado_pago === 'pagado' ? 'e-pagado' : 'e-pendiente'}">${x.estado_pago}</span>` : '—'}</td>
+          <td><div class="acciones">${accionesDe(x)}</div></td></tr>`).join('')}</tbody></table>`
+      : '<div class="vacio">No hay citas para mostrar.</div>';
+  }
+
+  $('#tabla-citas').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-accion]');
+    if (b) accionCita(b.dataset.accion, Number(b.dataset.id), cargar);
+  });
+  if ($('#f-estado')) $('#f-estado').addEventListener('change', () => cargar().catch((er) => aviso(er.message, 'error')));
+  if ($('#ir-nueva')) $('#ir-nueva').addEventListener('click', () => mostrar('nueva'));
+  await cargar();
+}
+
+async function accionCita(accion, id, recargar) {
+  const c = S.citas.get(id);
+  try {
+    if (accion === 'ver') return await detalleCita(id);
+    if (accion === 'reprogramar') return reprogramar(c, recargar);
+    if (accion === 'resenar') return modalResena(c, recargar);
+
+    if (accion === 'cancelar') {
+      const ok = await confirmar(`¿Cancelar la cita #${id} del ${fechaBonita(c.fecha)} a las ${hhmm(c.hora)}?`, {
+        si: 'Cancelar cita', peligro: true,
+        extra: '<label for="motivo" class="mt-2 small">Motivo (opcional)</label><input id="motivo" class="form-control" maxlength="200" placeholder="Ej. Cambio de planes">',
+      });
+      if (!ok) return null;
+      const motivo = $('#motivo') ? $('#motivo').value : '';
+      await api(`/citas/${id}${motivo ? `?motivo=${encodeURIComponent(motivo)}` : ''}`, { metodo: 'DELETE' });
+      aviso('Cita cancelada. Se registró el aviso en Firestore.', 'ok');
+    } else if (accion === 'confirmar' || accion === 'completar') {
+      const estado = accion === 'confirmar' ? 'confirmada' : 'completada';
+      const ok = await confirmar(`¿Marcar la cita #${id} como ${estado}?`, { si: accion === 'confirmar' ? 'Confirmar' : 'Completar' });
+      if (!ok) return null;
+      await api(`/citas/${id}`, { metodo: 'PUT', body: { estado } });
+      aviso(`Cita ${estado}.`, 'ok');
+    } else if (accion === 'eliminar') {
+      const ok = await confirmar(`¿Eliminar DEFINITIVAMENTE la cita #${id}? Se borrarán su pago en Supabase y sus notificaciones, bitácora y reseña en Firestore.`, { si: 'Eliminar', peligro: true });
+      if (!ok) return null;
+      await api(`/citas/${id}?definitivo=true`, { metodo: 'DELETE' });
+      aviso('Cita eliminada de ambas bases de datos.', 'ok');
+    }
+    await recargar();
+    actualizarInsignia();
+  } catch (e) { aviso(e.message, 'error'); }
+  return null;
+}
+
+async function detalleCita(id) {
+  const d = await api(`/citas/${id}`);
+  const r = d.resena;
+  abrirModal({
+    titulo: `Cita #${d.id_cita}`,
+    cuerpo: `
+      <div class="bloque" style="margin-top:0"><h3><span class="origen sql">Supabase · SQL</span> Cita y pago</h3>
+        <dl class="datos">
+          <dt>Fecha y hora</dt><dd>${fechaBonita(d.fecha)} a las ${hhmm(d.hora)}</dd>
+          <dt>Estado</dt><dd>${etiquetaEstado(d.estado)}</dd>
+          <dt>Cliente</dt><dd>${esc(d.cliente)}</dd>
+          <dt>Barbero</dt><dd>${esc(d.barbero)}</dd>
+          <dt>Servicio</dt><dd>${esc(d.servicio)} · ${d.duracion_min} min</dd>
+          <dt>Pago</dt><dd>${d.monto == null ? '—' : `${dinero(d.monto)} · ${esc(d.metodo)} · ${esc(d.estado_pago)}`}</dd>
+        </dl></div>
+      <div class="bloque"><h3><span class="origen nosql">Firestore · NoSQL</span> Reseña</h3>
+        ${r ? `<div class="estrellas">${estrellas(r.calificacion)}</div>
+          <p class="my-2">${esc(r.comentario) || '<span class="mini">Sin comentario</span>'}</p>
+          <div class="mini">Puntualidad ${r.puntuaciones.puntualidad} · Trato ${r.puntuaciones.trato} · Resultado ${r.puntuaciones.resultado}</div>`
+        : '<p class="mini m-0">Esta cita todavía no tiene reseña.</p>'}
+      </div>`,
+    pie: '<button type="button" class="btn btn-outline-secondary" data-cerrar>Cerrar</button>',
+  });
+}
+
+function reprogramar(c, recargar) {
+  let hora = null;
+  abrirModal({
+    titulo: `Reprogramar cita #${c.id_cita}`,
+    cuerpo: `<p class="mini">${esc(c.servicio)} con ${esc(c.barbero)}. Actual: ${fechaBonita(c.fecha)} a las ${hhmm(c.hora)}.</p>
+      <form id="f-rep" class="formulario" novalidate>
+        <div><label for="rep-fecha">Nueva fecha</label><input id="rep-fecha" type="date" class="form-control" min="${hoyLocal()}" value="${c.fecha}"></div>
+        <div><label>Horario disponible</label><div id="rep-slots"></div></div>
+      </form>`,
+    pie: `<button type="button" class="btn btn-outline-secondary" data-cerrar>Volver</button>
+          <button type="submit" form="f-rep" class="btn btn-oro">Guardar cambio</button>`,
+  });
+  const pintar = () => selectorHorario($('#rep-slots'), {
+    id_barbero: c.id_barbero, fecha: $('#rep-fecha').value, alElegir: (h) => { hora = h; },
+  }).catch((e) => aviso(e.message, 'error'));
+  $('#rep-fecha').addEventListener('change', pintar);
+  pintar();
+  $('#f-rep').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!hora) return aviso('Elige un horario disponible.', 'error');
+    try {
+      await api(`/citas/${c.id_cita}`, { metodo: 'PUT', body: { fecha: $('#rep-fecha').value, hora } });
+      cerrarModal();
+      aviso('Cita reprogramada. Se avisó en Firestore.', 'ok');
+      await recargar();
+    } catch (err) { aviso(err.message, 'error'); }
+    return null;
+  });
+}
+
+function modalResena(c, recargar) {
+  const opciones = (sel = 5) => [5, 4, 3, 2, 1].map((n) => `<option value="${n}" ${n === sel ? 'selected' : ''}>${estrellas(n)}</option>`).join('');
+  abrirModal({
+    titulo: `Reseña de la cita #${c.id_cita}`,
+    cuerpo: `<p class="mini">${esc(c.servicio)} con ${esc(c.barbero)} · ${fechaBonita(c.fecha)}</p>
+      <form id="f-res" class="formulario" novalidate>
+        <div><label for="res-cal">Calificación general</label><select id="res-cal" class="form-select">${opciones()}</select></div>
+        <div class="fila2">
+          <div><label for="res-pun">Puntualidad</label><select id="res-pun" class="form-select">${opciones()}</select></div>
+          <div><label for="res-tra">Trato</label><select id="res-tra" class="form-select">${opciones()}</select></div>
+        </div>
+        <div><label for="res-resu">Resultado</label><select id="res-resu" class="form-select">${opciones()}</select></div>
+        <div><label for="res-com">Comentario</label><textarea id="res-com" class="form-control" rows="3" maxlength="500" placeholder="Cuéntanos cómo te fue"></textarea></div>
+      </form>`,
+    pie: `<button type="button" class="btn btn-outline-secondary" data-cerrar>Volver</button>
+          <button type="submit" form="f-res" class="btn btn-oro">Publicar reseña</button>`,
+  });
+  $('#f-res').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/resenas', {
+        metodo: 'POST',
+        body: {
+          cita_id: c.id_cita, calificacion: Number($('#res-cal').value), comentario: $('#res-com').value,
+          puntuaciones: { puntualidad: Number($('#res-pun').value), trato: Number($('#res-tra').value), resultado: Number($('#res-resu').value) },
+        },
+      });
+      cerrarModal();
+      aviso('¡Gracias! Tu reseña se guardó en Firestore.', 'ok');
+      await recargar();
+    } catch (err) { aviso(err.message, 'error'); }
+    return null;
+  });
+}
+
+async function vistaNueva(c) {
+  const rol = S.user.rol;
+  const [servicios, barberos, usuarios] = await Promise.all([
+    api('/servicios'), cargarBarberos(), rol === 'admin' ? api('/usuarios') : Promise.resolve([]),
+  ]);
+  const clientes = usuarios.filter((u) => u.rol === 'cliente');
+  let hora = null;
+  c.innerHTML = `
+    <div class="encabezado"><h2>Nueva cita</h2></div>
+    <div class="tarjeta" style="max-width:640px"><form id="f-nueva" class="formulario" novalidate>
+      ${rol === 'admin' ? `<div><label for="n-cliente">Cliente</label><select id="n-cliente" class="form-select">
+        <option value="">Elige un cliente…</option>${clientes.map((u) => `<option value="${u.id_usuario}">${esc(u.nombre)} ${esc(u.apellidos)}</option>`).join('')}</select></div>` : ''}
+      <div><label for="n-serv">Servicio</label><select id="n-serv" class="form-select">
+        ${servicios.map((s) => `<option value="${s.id_servicio}">${esc(s.nombre_servicio)} · ${s.duracion_min} min · ${dinero(s.precio)}</option>`).join('')}</select></div>
+      <div><label for="n-barb">Barbero</label><select id="n-barb" class="form-select">
+        ${barberos.map((b) => `<option value="${b.id_barbero}">${esc(b.nombre)} — ${esc(b.especialidad || '')}</option>`).join('')}</select></div>
+      <div><label for="n-fecha">Fecha</label><input id="n-fecha" type="date" class="form-control" min="${hoyLocal()}"></div>
+      <div><label>Horario disponible</label><div id="n-slots"></div></div>
+      <div><label for="n-metodo">Método de pago</label><select id="n-metodo" class="form-select">
+        <option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option></select></div>
+      <div class="error-form" id="n-error" role="alert"></div>
+      <button class="btn btn-oro" type="submit">Reservar cita</button>
+    </form></div>`;
+
+  const pintar = () => selectorHorario($('#n-slots'), {
+    id_barbero: $('#n-barb').value, fecha: $('#n-fecha').value, alElegir: (h) => { hora = h; },
+  }).catch((e) => aviso(e.message, 'error'));
+  $('#n-barb').addEventListener('change', pintar);
+  $('#n-fecha').addEventListener('change', pintar);
+  pintar();
+
+  $('#f-nueva').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const error = (t) => poner('#n-error', t);
+    error('');
+    if (rol === 'admin' && !$('#n-cliente').value) return error('Elige el cliente de la cita.');
+    if (!$('#n-fecha').value) return error('Elige una fecha.');
+    if (!hora) return error('Elige un horario disponible.');
+    const boton = e.submitter; boton.disabled = true;
+    try {
+      await api('/citas', {
+        metodo: 'POST',
+        body: {
+          id_servicio: Number($('#n-serv').value), id_barbero: Number($('#n-barb').value), fecha: $('#n-fecha').value, hora,
+          metodo: $('#n-metodo').value, ...(rol === 'admin' ? { id_cliente: $('#n-cliente').value } : {}),
+        },
+      });
+      aviso('¡Cita reservada! Se guardó en Supabase y se avisó en Firestore.', 'ok');
+      await mostrar('citas');
+    } catch (err) { error(err.message); pintar(); boton.disabled = false; }
+    return null;
+  });
+}
+
+/* ------------------------------------------------------------------ administración */
+
+async function vistaServicios(c) {
+  c.innerHTML = `
+    <div class="encabezado"><h2>Servicios</h2><button type="button" class="btn btn-oro btn-sm" id="nuevo-serv">+ Nuevo servicio</button></div>
+    <div class="tarjeta p-0"><div class="tabla-scroll" id="tabla-serv"></div></div>`;
+  async function cargar() {
+    const lista = await api('/servicios');
+    S.servicios = new Map(lista.map((s) => [s.id_servicio, s]));
+    $('#tabla-serv').innerHTML = `<table class="table table-hover align-middle">
+      <thead><tr><th>#</th><th>Servicio</th><th>Descripción</th><th>Duración</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>${lista.map((s) => `<tr><td>${s.id_servicio}</td><td><strong>${esc(s.nombre_servicio)}</strong></td><td>${esc(s.descripcion || '')}</td>
+        <td>${s.duracion_min} min</td><td>${dinero(s.precio)}</td>
+        <td>${s.activo ? '<span class="etiqueta e-completada">activo</span>' : '<span class="etiqueta e-cancelada">inactivo</span>'}</td>
+        <td><div class="acciones">
+          <button type="button" class="btn btn-sm btn-outline-primary" data-s="editar" data-id="${s.id_servicio}">Editar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-s="activar" data-id="${s.id_servicio}">${s.activo ? 'Desactivar' : 'Activar'}</button>
+          <button type="button" class="btn btn-sm btn-danger" data-s="eliminar" data-id="${s.id_servicio}">Eliminar</button></div></td></tr>`).join('')}</tbody></table>`;
+  }
+  $('#nuevo-serv').addEventListener('click', () => modalServicio(null, cargar));
+  $('#tabla-serv').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-s]');
+    if (!b) return;
+    const s = S.servicios.get(Number(b.dataset.id));
+    try {
+      if (b.dataset.s === 'editar') modalServicio(s, cargar);
+      if (b.dataset.s === 'activar') {
+        await api(`/servicios/${s.id_servicio}`, { metodo: 'PUT', body: { activo: !s.activo } });
+        aviso(`Servicio ${s.activo ? 'desactivado' : 'activado'}.`, 'ok');
+        await cargar();
+      }
+      if (b.dataset.s === 'eliminar' && await confirmar(`¿Eliminar el servicio "${s.nombre_servicio}"?`, { si: 'Eliminar', peligro: true })) {
+        await api(`/servicios/${s.id_servicio}`, { metodo: 'DELETE' });
+        aviso('Servicio eliminado.', 'ok');
+        await cargar();
+      }
+    } catch (err) { aviso(err.message, 'error'); }
+  });
+  await cargar();
+}
+
+function modalServicio(s, recargar) {
+  abrirModal({
+    titulo: s ? `Editar servicio #${s.id_servicio}` : 'Nuevo servicio',
+    cuerpo: `<form id="f-serv" class="formulario" novalidate>
+      <div><label for="s-nombre">Nombre</label><input id="s-nombre" class="form-control" maxlength="60" value="${esc(s ? s.nombre_servicio : '')}"></div>
+      <div><label for="s-desc">Descripción</label><input id="s-desc" class="form-control" maxlength="300" value="${esc(s ? s.descripcion || '' : '')}"></div>
+      <div class="fila2">
+        <div><label for="s-dur">Duración (min)</label><input id="s-dur" type="number" min="1" max="480" class="form-control" value="${s ? s.duracion_min : 30}"></div>
+        <div><label for="s-precio">Precio (MXN)</label><input id="s-precio" type="number" min="0" step="0.01" class="form-control" value="${s ? s.precio : ''}"></div>
+      </div>
+      <div class="error-form" id="s-error" role="alert"></div></form>`,
+    pie: `<button type="button" class="btn btn-outline-secondary" data-cerrar>Volver</button>
+          <button type="submit" form="f-serv" class="btn btn-oro">Guardar</button>`,
+  });
+  $('#f-serv').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = {
+      nombre_servicio: $('#s-nombre').value, descripcion: $('#s-desc').value,
+      duracion_min: Number($('#s-dur').value), precio: $('#s-precio').value === '' ? null : Number($('#s-precio').value),
+    };
+    try {
+      await api(s ? `/servicios/${s.id_servicio}` : '/servicios', { metodo: s ? 'PUT' : 'POST', body });
+      cerrarModal();
+      aviso('Servicio guardado en Supabase.', 'ok');
+      await recargar();
+    } catch (err) { poner('#s-error', err.message); }
+    return null;
+  });
+}
+
+async function vistaUsuarios(c) {
+  const lista = await api('/usuarios');
+  c.innerHTML = `<div class="encabezado"><h2>Usuarios</h2><span class="mini">${lista.length} registrados en Supabase</span></div>
+    <div class="tarjeta p-0"><div class="tabla-scroll"><table class="table table-hover align-middle">
+      <thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Id de usuario (llave de correlación)</th></tr></thead>
+      <tbody>${lista.map((u) => `<tr><td>${esc(u.nombre)} ${esc(u.apellidos)}</td><td>${esc(u.correo)}</td><td>${esc(u.telefono || '—')}</td>
+        <td><span class="rol">${esc(u.rol)}</span></td><td><code class="json">${esc(u.id_usuario)}</code></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+async function vistaActividad(c) {
+  const lista = await api('/actividad');
+  c.innerHTML = `<div class="encabezado"><h2>Actividad del sistema</h2><span class="mini"><span class="origen nosql">Firestore</span> colección actividad · últimos ${lista.length} registros</span></div>
+    <div class="tarjeta p-0"><div class="tabla-scroll"><table class="table table-hover align-middle">
+      <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle (documento anidado)</th></tr></thead>
+      <tbody>${lista.map((a) => `<tr><td>${fechaHora(a.creado_en)}</td><td>${esc(a.usuario)}</td><td><strong>${esc(a.accion)}</strong></td>
+        <td><code class="json">${esc(JSON.stringify(a.detalle))}</code></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+/* ------------------------------------------------------------------ reseñas y notificaciones */
+
+async function vistaResenas(c) {
+  const barberos = await cargarBarberos();
+  c.innerHTML = `<div class="encabezado"><h2>Reseñas</h2>
+    <select id="f-barbero" class="form-select form-select-sm" style="width:auto" aria-label="Filtrar por barbero">
+      <option value="">Todos los barberos</option>${barberos.map((b) => `<option value="${b.id_barbero}">${esc(b.nombre)}</option>`).join('')}</select></div>
+    <div id="lista-resenas"></div>`;
+  async function cargar() {
+    const b = $('#f-barbero').value;
+    const lista = await api(`/resenas${b ? `?barbero_id=${b}` : ''}`);
+    $('#lista-resenas').innerHTML = lista.length ? `<div class="rejilla">${lista.map((r) => `
+      <div class="tarjeta"><div class="d-flex justify-content-between align-items-start">
+        <div><div class="estrellas">${estrellas(r.calificacion)}</div><strong>${esc(r.barbero)}</strong></div>
+        <span class="mini">Cita #${r.cita_id}</span></div>
+        <p class="my-2">${esc(r.comentario) || '<span class="mini">Sin comentario</span>'}</p>
+        <div class="mini">Puntualidad ${r.puntuaciones.puntualidad} · Trato ${r.puntuaciones.trato} · Resultado ${r.puntuaciones.resultado}</div>
+        <div class="d-flex justify-content-between align-items-center mt-2"><span class="mini">${fechaHora(r.creado_en)}</span>
+          ${r.mia || S.user.rol === 'admin' ? `<button type="button" class="btn btn-sm btn-outline-danger" data-borrar="${r.cita_id}">Eliminar</button>` : ''}</div>
+      </div>`).join('')}</div>` : '<div class="tarjeta vacio">Todavía no hay reseñas.</div>';
+  }
+  $('#f-barbero').addEventListener('change', () => cargar().catch((e) => aviso(e.message, 'error')));
+  $('#lista-resenas').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-borrar]');
+    if (!b || !(await confirmar('¿Eliminar esta reseña de Firestore?', { si: 'Eliminar', peligro: true }))) return;
+    try { await api(`/resenas/${b.dataset.borrar}`, { metodo: 'DELETE' }); aviso('Reseña eliminada.', 'ok'); await cargar(); } catch (err) { aviso(err.message, 'error'); }
+  });
+  await cargar();
+}
+
+async function vistaNotif(c) {
+  c.innerHTML = '<div class="encabezado"><h2>Notificaciones</h2><span class="mini"><span class="origen nosql">Firestore</span> colección notificaciones</span></div><div class="tarjeta p-0" id="lista-notif"></div>';
+  async function cargar() {
+    const lista = await api('/notificaciones');
+    $('#lista-notif').innerHTML = lista.length ? lista.map((n) => `
+      <div class="notif ${n.leida ? '' : 'nueva'}"><div>
+        <p><strong>${esc(n.tipo.replace(/_/g, ' '))}</strong></p><p>${esc(n.mensaje)}</p>
+        <span class="mini">${fechaHora(n.creado_en)}${n.datos_cita ? ` · Cita #${n.datos_cita.cita_id} · ${esc(n.datos_cita.servicio)}` : ''}</span></div>
+        ${n.leida ? '' : `<button type="button" class="btn btn-sm btn-outline-secondary" data-leida="${esc(n.id)}">Marcar leída</button>`}</div>`).join('')
+      : '<div class="vacio">No tienes notificaciones.</div>';
+    actualizarInsignia();
+  }
+  $('#lista-notif').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-leida]');
+    if (!b) return;
+    try { await api(`/notificaciones/${encodeURIComponent(b.dataset.leida)}/leida`, { metodo: 'PUT' }); await cargar(); } catch (err) { aviso(err.message, 'error'); }
+  });
+  await cargar();
+}
+
+const VISTAS = {
+  citas: vistaCitas, nueva: vistaNueva, servicios: vistaServicios, usuarios: vistaUsuarios,
+  resenas: vistaResenas, notif: vistaNotif, actividad: vistaActividad,
+};
+
+/* ------------------------------------------------------------------ arranque */
+
+(async function arrancar() {
+  if (!S.token) return pintarLogin();
+  try {
+    S.user = await api('/me');
+    return await iniciarApp();
+  } catch {
+    if (S.token) cerrarSesion(); // si fue un 401, api() ya cerró la sesión
+    return null;
+  }
+})();
+</script>
+</body>
+</html>

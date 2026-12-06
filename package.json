@@ -1,0 +1,23 @@
+{
+  "name": "barberia-citas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de citas de barbería con arquitectura híbrida: Supabase (PostgreSQL) + Firebase Firestore",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test",
+    "usuarios-auth": "node --env-file=.env scripts/crear_usuarios_auth.js",
+    "vista-previa": "node scripts/generar_vista_previa.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.0"
+  }
+}
