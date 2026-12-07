@@ -3,7 +3,7 @@ rules_version = '2';
 // Reglas de seguridad de Firestore.
 // Ningún cliente (navegador o app) puede leer ni escribir directamente: todo el acceso
 // pasa por la API de Node.js
-// y aplica la autenticación y los permisos por rol antes de tocar los datos.
+
 //
 
 service cloud.firestore {
