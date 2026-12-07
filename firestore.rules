@@ -2,10 +2,10 @@ rules_version = '2';
 
 // Reglas de seguridad de Firestore.
 // Ningún cliente (navegador o app) puede leer ni escribir directamente: todo el acceso
-// pasa por la API de Node.js, que usa firebase-admin (el Admin SDK ignora estas reglas)
+// pasa por la API de Node.js
 // y aplica la autenticación y los permisos por rol antes de tocar los datos.
 //
-// Publícalas en: Firebase Console > Firestore Database > Reglas > pegar > Publicar
+
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {
